@@ -39,3 +39,11 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# Dossiers natifs générés par Expo (Continuous Native Generation)
+/android
+/ios
+
+# Clés de signature et de compte de service : ne jamais les mettre sur GitHub
+*service-account*.json
+google-play-*.json
