@@ -16,6 +16,14 @@ Le jeu tourne dans une WebView, entièrement hors ligne : Three.js et les police
 2. Lancer `npm run build:game`.
 3. Faire un commit et lancer un nouveau build.
 
+## Publicités (AdMob)
+- `ads.js` : consentement RGPD (formulaire Google UMP), vidéos récompensées, réglages de confidentialité.
+- `ads-config.js` et `app.json` contiennent pour l'instant les identifiants de TEST de Google. Avant la publication : créer l'application dans AdMob, un bloc d'annonces « Avec récompense », puis remplacer les deux identifiants.
+- Le jeu appelle l'application par `window.ReactNativeWebView.postMessage({t:'ad'})` ; l'application répond avec `window.__adDone(id, ok, message)`.
+
+## Musique
+La musique et les bruitages sont synthétisés dans le jeu (Web Audio) : aucun fichier audio, aucun droit à payer.
+
 ## Builds (EAS)
 - `preview` : fichier APK à installer directement sur un téléphone pour tester.
 - `production` : fichier AAB pour Google Play, numéro de version incrémenté automatiquement.

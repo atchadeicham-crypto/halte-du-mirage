@@ -18,6 +18,8 @@ html = html.replace(/<link rel="preconnect"[^\n]*\n/, '');
 html = html.replace(/<link href="https:\/\/fonts\.googleapis\.com[^>]*>\n/, () => `<style>${faces}</style>\n`);
 html = html.replace(/<script src="https:\/\/cdnjs\.cloudflare\.com\/ajax\/libs\/three\.js\/r128\/three\.min\.js"><\/script>/, () => `<script>${three}</script>`);
 if (/fonts\.googleapis|cdnjs\.cloudflare/.test(html)) throw new Error('Une ressource externe est restée dans la page');
+// Indique au jeu qu'il tourne dans l'application (vidéos récompensées disponibles).
+html = html.replace('<title>', '<script>window.__HM_APP=true</script>\n<title>');
 html = html.replace('<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">',
   '<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">');
 fs.writeFileSync(path.join(__dirname, '..', 'game-html.js'),

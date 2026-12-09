@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WebView } from 'react-native-webview';
 import GAME_HTML from './game-html';
+import { initAds, showPrivacyOptions, showRewarded } from './ads';
 
 // Le bouton retour d'Android ferme d'abord la fenêtre ouverte dans le jeu.
 const CLOSE_SHEET = `(function(){var v=document.getElementById('veil');var b=v&&!v.hidden&&v.querySelector('[data-act="close"]');if(b){b.click();}else{window.ReactNativeWebView.postMessage('exit');}})();true;`;
@@ -11,6 +12,24 @@ const CLOSE_SHEET = `(function(){var v=document.getElementById('veil');var b=v&&
 function Game() {
   const insets = useSafeAreaInsets();
   const web = useRef(null);
+
+  useEffect(() => { initAds(); }, []);
+
+  const run = (js) => web.current?.injectJavaScript(js + ';true;');
+
+  const onMessage = async (e) => {
+    const data = e.nativeEvent.data;
+    if (data === 'exit') { BackHandler.exitApp(); return; }
+    let m;
+    try { m = JSON.parse(data); } catch { return; }
+    if (m.t === 'ad') {
+      const res = await showRewarded();
+      run(`window.__adDone && window.__adDone(${Number(m.id)}, ${res.ok ? 'true' : 'false'}, ${JSON.stringify(res.msg || '')})`);
+    } else if (m.t === 'privacy') {
+      const msg = await showPrivacyOptions();
+      if (msg) run(`window.__toast && window.__toast(${JSON.stringify(msg)})`);
+    }
+  };
 
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
@@ -34,7 +53,9 @@ function Game() {
         overScrollMode="never"
         bounces={false}
         textZoom={100}
-        onMessage={(e) => { if (e.nativeEvent.data === 'exit') BackHandler.exitApp(); }}
+        injectedJavaScriptBeforeContentLoaded="window.__HM_APP=true;true;"
+        mediaPlaybackRequiresUserAction={false}
+        onMessage={onMessage}
       />
       <View style={{ height: insets.bottom, backgroundColor: '#2b1d14' }} />
     </View>

@@ -2,7 +2,7 @@
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Halte du Mirage</title>
-<meta name="claude:search" content="Jeu de gestion idle en 3D, en français : on tient une halte routière dans le désert, des voitures en 3D low-poly s'arrêtent à la pompe, au lavage, au snack ou au motel et laissent des billets à encaisser. On améliore les bâtiments, on embauche du personnel et on remplit des missions pour débloquer de nouveaux terrains. Scène 3D avec mesas, cactus et ombres, que l'on fait glisser et zoomer. Genre idle tycoon, jeu incrémental de station-service.">
+<meta name="claude:search" content="Jeu de gestion idle en 3D avec musique, en français : on tient une halte routière dans le désert, des voitures en 3D low-poly s'arrêtent à la pompe, au lavage, au snack ou au motel et laissent des billets à encaisser. On améliore les bâtiments, on embauche du personnel et on remplit des missions pour débloquer de nouveaux terrains. Scène 3D avec mesas, cactus et ombres, que l'on fait glisser et zoomer. Genre idle tycoon, jeu incrémental de station-service.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -54,6 +54,17 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 .pb i{display:block;height:100%;width:0;background:#7ee08a;border-radius:3px}
 .fl{font:22px 'Lilita One',sans-serif;color:#1f6e35;-webkit-text-stroke:5px #fff;paint-order:stroke fill;white-space:nowrap}
 .fl.up{color:#b9791a}
+button.pill{cursor:pointer;text-align:left}
+.toast{position:absolute;left:50%;bottom:66px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:14px;font-weight:800;font-size:15px;z-index:6;max-width:88%;text-align:center;box-shadow:0 4px 0 #0004}
+.toast[hidden]{display:none}
+.big.vid{background:var(--teal)}
+.big.alt{background:#fbe8c6;color:var(--ink);box-shadow:inset 0 -5px 0 #0001}
+.big.alt:disabled{color:#9a8670}
+.big+.big{margin-top:8px}
+.tg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0 0 10px}
+.tg button{min-height:48px;border-radius:12px;background:#fbe8c6;font-weight:800;display:flex;align-items:center;justify-content:space-between;padding:0 12px}
+.tg b{font:16px 'Lilita One',sans-serif;color:var(--cash)}
+.tg .off b{color:#9a8670}
 .boost{position:absolute;top:8px;right:10px;background:var(--gold);color:var(--ink);font:16px 'Lilita One',sans-serif;padding:5px 12px;border-radius:999px;border:2px solid var(--ink);z-index:1}
 .recentre{position:absolute;left:10px;bottom:10px;width:44px;height:44px;border-radius:50%;background:var(--card);border:2px solid var(--ink);display:grid;place-items:center;z-index:1}
 .recentre svg{width:24px;height:24px}
@@ -112,13 +123,14 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
   <header class="hud">
     <div class="pill" title="Niveau de la halte"><svg viewBox="0 0 40 40" id="iStar"></svg><span id="hStar">Niv 1</span><small id="hM">0/3</small></div>
     <div class="pill" title="Argent"><svg viewBox="0 0 40 40" id="iCash"></svg><span id="hCash">0</span></div>
-    <div class="pill" title="Gemmes"><svg viewBox="0 0 40 40" id="iGem"></svg><span id="hGem">0</span></div>
+    <button class="pill" id="bGem" title="Gemmes" aria-label="Gemmes"><svg viewBox="0 0 40 40" id="iGem"></svg><span id="hGem">0</span></button>
   </header>
   <section class="miss" id="miss" aria-label="Missions"></section>
   <main class="scene" id="scene">
     <div id="load">Halte du Mirage<small>Chargement de la 3D…</small></div>
     <div id="ov"></div>
     <div class="boost" id="boostTag" hidden></div>
+    <div class="toast" id="toast" role="status" hidden></div>
     <button class="recentre" id="bCam" title="Recentrer la vue" aria-label="Recentrer la vue"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="#2b1d14"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4" stroke="#2b1d14" stroke-width="2.4" stroke-linecap="round"/></svg></button>
   </main>
   <nav class="bar">
@@ -137,6 +149,8 @@ const IC={
  cash:'<rect x="3" y="10" width="34" height="20" rx="4" fill="#3fb35a" stroke="#1f6e35" stroke-width="2"/><circle cx="20" cy="20" r="5.5" fill="#bdf0c6"/><circle cx="9" cy="20" r="2" fill="#bdf0c6"/><circle cx="31" cy="20" r="2" fill="#bdf0c6"/>',
  gem:'<path d="M11 6h18l8 10-17 19L3 16z" fill="#e0407f" stroke="#8f1d4b" stroke-width="2" stroke-linejoin="round"/><path d="M3 16h34M14 6l6 29 6-29" stroke="#ffb3cf" stroke-width="2" fill="none"/>'};
 const svg=k=>`<svg viewBox="0 0 40 40">${IC[k]}</svg>`;
+const PLAY=(a='#fff',b='#0e6c73')=>`<svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="3" fill="${a}"/><path d="M10 9l5 3-5 3z" fill="${b}"/></svg>`;
+const GEM_CD=4*60e3,mmss=s=>`${s/60|0}:${String(s%60|0).padStart(2,'0')}`;
 $('iStar').innerHTML=IC.star;$('iCash').innerHTML=IC.cash;$('iGem').innerHTML=IC.gem;
 
 /* ---------- données du jeu ---------- */
@@ -315,12 +329,12 @@ function stepCar(c,dt){
  if(c.i>=c.pts.length){if(c.st==='go'&&!c.pass)startServe(c);else{scene.remove(c.obj);cars.splice(cars.indexOf(c),1)}}}
 function finish(c){
  const d=BD[c.b],b=S.b[c.b],v=Math.round(income(c.b)*(boosted()?2:1));
- if(auto(c.b)){addCash(v);floatAt(d,'+'+fmt(v))}else b.pile+=v;
+ if(auto(c.b)){addCash(v);floatAt(d,'+'+fmt(v));sfx('coinS')}else b.pile+=v;
  S.st.served++;S.tot.served++;
  c.st='leave';c.bar.remove();c.bar=null;delete occ[c.b+c.slot];
  const[,sy]=stall(d,c.slot);c.pts=[[c.x,c.y],[208,sy],[208,130],[900,130]];c.i=1}
 function addCash(v){S.cash+=v;S.st.earned+=v;S.tot.earned+=v}
-function collect(id){const b=S.b[id];if(!b||!b.pile)return;floatAt(BD[id],'+'+fmt(b.pile));addCash(b.pile);b.pile=0}
+function collect(id){const b=S.b[id];if(!b||!b.pile)return;sfx('coin');floatAt(BD[id],'+'+fmt(b.pile));addCash(b.pile);b.pile=0}
 
 /* ---------- étiquettes HTML posées sur la 3D ---------- */
 const OV=[],v3=()=>new T.Vector3();
@@ -367,6 +381,78 @@ function clampCam(){CAM.tx=Math.max(-22,Math.min(22,CAM.tx));CAM.tz=Math.max(-32
 function tap(e){const r=renderer.domElement.getBoundingClientRect();mv.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(mv,camera);
  const hits=ray.intersectObjects(Object.values(bldG),true);for(const h of hits){let o=h.object;while(o&&!o.userData.b)o=o.parent;if(o){if(S.b[o.userData.b]&&S.b[o.userData.b].pile)collect(o.userData.b);else open('b',{id:o.userData.b});return}}}
 
+/* ---------- son et musique (tout est synthétisé, aucun fichier) ---------- */
+const AU={ctx:null,mg:null,sg:null,src:null,buf:null,on:{m:true,s:true},last:{}};
+try{Object.assign(AU.on,JSON.parse(localStorage.getItem('halteMirage.audio'))||{})}catch(e){}
+const MUSV=.8;
+function audioUnlock(){
+ if(AU.ctx){if(AU.ctx.state==='suspended'&&!document.hidden)AU.ctx.resume();return}
+ const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+ try{AU.ctx=new C()}catch(e){return}
+ AU.mg=AU.ctx.createGain();AU.mg.gain.value=AU.on.m?MUSV:0;AU.mg.connect(AU.ctx.destination);
+ AU.sg=AU.ctx.createGain();AU.sg.gain.value=.5;AU.sg.connect(AU.ctx.destination);
+ renderMusic().then(b=>{AU.buf=b;playMusic()}).catch(()=>{})}
+addEventListener('pointerdown',audioUnlock,true);
+function playMusic(){if(!AU.buf||AU.src)return;const s=AU.ctx.createBufferSource();s.buffer=AU.buf;s.loop=true;s.connect(AU.mg);s.start();AU.src=s}
+function setAudio(k,v){AU.on[k]=v;try{localStorage.setItem('halteMirage.audio',JSON.stringify(AU.on))}catch(e){}if(AU.mg&&k==='m')AU.mg.gain.setTargetAtTime(v?MUSV:0,AU.ctx.currentTime,.1)}
+function audioVis(h){if(!AU.ctx)return;try{h?AU.ctx.suspend():AU.ctx.resume()}catch(e){}}
+function duck(on){if(AU.mg)AU.mg.gain.setTargetAtTime(on||!AU.on.m?0:MUSV,AU.ctx.currentTime,.1)}
+const mf=m=>440*2**((m-69)/12);
+async function renderMusic(){
+ const bpm=92,bt=60/bpm,bars=16,len=bars*4*bt,sr=32000,tail=2.5;
+ const oc=new OfflineAudioContext(1,Math.ceil((len+tail)*sr),sr);
+ const out=oc.createGain();out.gain.value=.9;out.connect(oc.destination);
+ const rv=oc.createConvolver(),ir=oc.createBuffer(1,sr*2,sr),d=ir.getChannelData(0);
+ for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);
+ rv.buffer=ir;const rg=oc.createGain();rg.gain.value=.22;rv.connect(rg);rg.connect(out);
+ const dl=oc.createDelay(1),fb=oc.createGain(),dg=oc.createGain();dl.delayTime.value=bt*.75;fb.gain.value=.32;dg.gain.value=.35;dl.connect(fb);fb.connect(dl);dl.connect(dg);dg.connect(out);dg.connect(rv);
+ const noise=oc.createBuffer(1,sr,sr),nd=noise.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
+ function tone(type,f,t,dur,vol,o={}){const os=oc.createOscillator(),g=oc.createGain();os.type=type;os.frequency.value=f;let n=os;
+  if(o.lp){const fl=oc.createBiquadFilter();fl.type='lowpass';fl.frequency.setValueAtTime(o.lp,t);if(o.lpEnd)fl.frequency.exponentialRampToValueAtTime(o.lpEnd,t+dur);n.connect(fl);n=fl}
+  const a=o.a||.005;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+a);g.gain.exponentialRampToValueAtTime(.0008,t+dur);n.connect(g);g.connect(o.dest||out);if(o.wet)g.connect(rv);
+  if(o.vib){const l=oc.createOscillator(),lg=oc.createGain();l.frequency.value=5.2;lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(o.vib,t+Math.min(dur,.35));l.connect(lg);lg.connect(os.frequency);l.start(t);l.stop(t+dur+.05)}
+  os.start(t);os.stop(t+dur+.05)}
+ function shaker(t,vol){const s=oc.createBufferSource();s.buffer=noise;const f=oc.createBiquadFilter();f.type='highpass';f.frequency.value=7000;const g=oc.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);s.connect(f);f.connect(g);g.connect(out);s.start(t,Math.random()*.9,.08)}
+ function kick(t){const os=oc.createOscillator(),g=oc.createGain();os.frequency.setValueAtTime(110,t);os.frequency.exponentialRampToValueAtTime(42,t+.14);g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);os.connect(g);g.connect(out);os.start(t);os.stop(t+.25)}
+ const CH={Am:[45,[57,60,64]],G:[43,[55,59,62]],F:[41,[53,57,60]],E:[40,[52,56,59]],Dm:[38,[50,53,57]]};
+ const prog=['Am','G','F','E','Am','G','F','E','Dm','Am','Dm','E','F','G','Am','E'];
+ const MEL=[[[0,1.5,76],[1.5,.5,74],[2,2,72]],[[0,1,71],[1,1,72],[2,2,74]],[[0,1.5,72],[1.5,.5,71],[2,2,69]],[[0,3,68],[3,1,71]],
+  [[0,1,69],[1,1,72],[2,1.5,76],[3.5,.5,74]],[[0,1,74],[1,1,71],[2,2,67]],[[0,1,69],[1,1,72],[2,1,77],[3,1,76]],[[0,2,71],[2,2,68]],
+  [[0,2,74],[2,1,77],[3,1,76]],[[0,2,72],[2,2,69]],[[0,1,74],[1,1,72],[2,1,74],[3,1,77]],[[0,3,76],[3,1,74]],
+  [[0,1.5,72],[1.5,.5,74],[2,2,77]],[[0,1.5,74],[1.5,.5,72],[2,2,71]],[[0,4,69]],[[0,2,68],[2,1,71],[3,1,74]]];
+ prog.forEach((c,b)=>{const t0=b*4*bt,[root,ch]=CH[c];
+  tone('triangle',mf(root),t0,bt*.9,.42,{lp:900});tone('triangle',mf(root+7),t0+2*bt,bt*.9,.34,{lp:900});tone('triangle',mf(root+12),t0+3.5*bt,bt*.4,.18,{lp:900});
+  kick(t0);kick(t0+2*bt);
+  for(const q of[1,3,3.5])ch.forEach((m,i)=>tone('sawtooth',mf(m),t0+q*bt+i*.014,bt*(q===3.5?.35:.55),q===3.5?.035:.05,{lp:2600,lpEnd:500,wet:1}));
+  for(let e=0;e<8;e++)shaker(t0+e*bt/2+(e%2?.012:0),e%2?.09:.045);
+  for(const[st,l,m]of MEL[b]){const t=t0+st*bt;tone('sine',mf(m),t,l*bt*.95,.16,{a:.04,vib:6,wet:1});tone('triangle',mf(m),t,l*bt*.95,.045,{a:.04,dest:dl})}});
+ const buf=await oc.startRendering();
+ const n=Math.round(len*sr),src=buf.getChannelData(0),loop=AU.ctx.createBuffer(1,n,sr),o=loop.getChannelData(0);
+ o.set(src.subarray(0,n));for(let i=n;i<src.length;i++)o[i-n]+=src[i];
+ return loop}
+const SFX={coin:[[1318,0,.18,'sine',.35],[1976,.06,.28,'sine',.3]],coinS:[[1568,0,.12,'sine',.1]],up:[[523,0,.1,'triangle',.3],[659,.07,.1,'triangle',.3],[784,.14,.2,'triangle',.3]],
+ build:[[98,0,.3,'sine',.6],[392,.05,.12,'triangle',.3],[523,.12,.12,'triangle',.3],[659,.19,.3,'triangle',.3]],reward:[[880,0,.12,'sine',.3],[1175,.08,.12,'sine',.3],[1760,.16,.35,'sine',.3]],
+ level:[[523,0,.14,'triangle',.35],[659,.12,.14,'triangle',.35],[784,.24,.14,'triangle',.35],[1047,.36,.6,'triangle',.4]],tap:[[700,0,.05,'triangle',.16]]};
+function sfx(k){if(!AU.ctx||!AU.on.s||AU.ctx.state!=='running')return;const now=AU.ctx.currentTime;if(AU.last[k]&&now-AU.last[k]<.09)return;AU.last[k]=now;
+ for(const[f,dt,d,ty,v]of SFX[k]||[]){const o=AU.ctx.createOscillator(),g=AU.ctx.createGain();o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(0,now+dt);g.gain.linearRampToValueAtTime(v,now+dt+.005);g.gain.exponentialRampToValueAtTime(.001,now+dt+d);o.connect(g);g.connect(AU.sg);o.start(now+dt);o.stop(now+dt+d+.02)}}
+
+/* ---------- vidéos récompensées (seulement dans l'application Android) ---------- */
+const AD={on:!!window.__HM_APP,pend:{},n:0};
+const toNative=m=>{try{window.ReactNativeWebView.postMessage(JSON.stringify(m))}catch(e){}};
+let toastT;function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,2600)}
+window.__toast=toast;
+function watchAd(kind){return new Promise(res=>{if(!AD.on)return res(false);const id=++AD.n;AD.pend[id]=res;duck(true);toNative({t:'ad',id,kind});setTimeout(()=>window.__adDone(id,false,'Aucune vidéo disponible pour le moment.'),120000)})}
+window.__adDone=(id,ok,msg)=>{const r=AD.pend[id];if(!r)return;delete AD.pend[id];duck(false);if(!ok&&msg)toast(msg);r(!!ok)};
+let adBusy=false;
+async function reward(kind){if(adBusy)return;adBusy=true;const v=cur&&cur.v;const ok=await watchAd(kind);adBusy=false;
+ if(!ok){lastSheet='';renderSheet();return}
+ if(kind==='boost'){startBoost();shut()}
+ else if(kind==='gems'){S.gems+=3;S.adGemAt=Date.now();sfx('reward');toast('+3 gemmes');lastSheet='';renderSheet()}
+ else if(kind==='lvl')levelUp(2);
+ else if(kind==='off'){addCash(v*2);sfx('coin');shut()}}
+function startBoost(){S.boostEnd=Date.now()+3e5;sfx('reward');toast('Revenus x2 pendant 5 minutes')}
+function levelUp(m){addCash(lvlReward()*m);sfx('coin');S.star++;S.md=[0,0,0];S.st={earned:0,served:0};syncTags();lastMiss='';shut()}
+
 /* ---------- missions ---------- */
 function mProg(m){const[k,b,n]=m;if(k==='lvl')return S.b[b]?Math.min(1,S.b[b].lvl/n):0;if(k==='build')return S.b[b]?1:0;if(k==='earn')return Math.min(1,S.st.earned/n);return Math.min(1,S.st.served/n)}
 function mTxt(m){const[k,b,n]=m;if(k==='lvl')return `${BD[b].name} niv ${n}`;if(k==='build')return `Construire : ${BD[b].name}`;if(k==='earn')return `Gagner ${fmt(n)} $`;return `Servir ${n} clients`}
@@ -375,7 +461,7 @@ function renderMiss(){
   return `<button class="m ${ok?'ok':''} ${got?'got':''}" data-m="${i}"><span class="mt">${mTxt(m)}</span><span class="mb"><i style="width:${(p*100).toFixed(0)}%"></i></span><span class="mr">${got?'Terminé':ok?'Réclamer ':''}${got?'':svg('gem')+'2'}</span></button>`}).join('');
  if(h!==lastMiss){$('miss').innerHTML=h;lastMiss=h}}
 $('miss').onclick=e=>{const t=e.target.closest('[data-m]');if(!t)return;const i=+t.dataset.m,m=missions(S.star)[i];
- if(S.md[i]||mProg(m)<1)return;S.md[i]=1;S.gems+=2;renderMiss();if(S.md.every(Boolean))open('lvl')};
+ if(S.md[i]||mProg(m)<1)return;S.md[i]=1;S.gems+=2;renderMiss();if(S.md.every(Boolean)){open('lvl');sfx('level')}else sfx('reward')};
 
 /* ---------- fenêtres ---------- */
 const lvlReward=()=>Math.round(60*3.2**(S.star-1));
@@ -397,27 +483,38 @@ function sheetHTML(){
    return `<div class="row ${ok?'':'no'}"><div class="ri" style="background:${bg}"><svg viewBox="0 0 24 24">${g}</svg></div><div><b>${u.n}</b><span>${ok?u.d:'Construis d’abord : '+BD[r].name}</span></div><button data-act="buy" data-id="${u.id}" ${!ok||S.cash<u.c?'disabled':''}>${svg('cash')}${fmt(u.c)}</button></div>`}).join('')||'<p class="req">Tout est acheté. Bravo !</p>'}
    <p class="note">${U.length-list.length} sur ${U.length} achetées</p>${close}`}
  if(k==='menu')return `<h2>Halte du Mirage</h2><p class="lead">Ta halte routière au milieu du désert.</p><ul class="how"><li>Touche les billets au-dessus d’un bâtiment pour encaisser.</li><li>Touche un bâtiment pour l’améliorer : au niveau 10 et 25, ses revenus doublent.</li><li>Réussis les 3 missions pour monter de niveau et débloquer un terrain.</li><li>Embauche du personnel : il encaisse même quand tu n’es pas là.</li><li>Fais glisser pour te déplacer, pince ou molette pour zoomer, deux doigts pour tourner.</li></ul>
+  <div class="tg"><button data-act="mus" class="${AU.on.m?'':'off'}">Musique <b>${AU.on.m?'Oui':'Non'}</b></button><button data-act="sfx" class="${AU.on.s?'':'off'}">Bruitages <b>${AU.on.s?'Oui':'Non'}</b></button></div>
   <div class="stats"><div><span>Clients servis</span><b>${fmt(S.tot.served)}</b></div><div><span>Argent gagné</span><b>${fmt(S.tot.earned)} $</b></div></div>
-  <button class="big warn" data-act="${cur.sure?'reset2':'reset'}">${cur.sure?'Sûr ? Tout sera effacé':'Recommencer la partie'}</button>${close}`;
- if(k==='lvl'){const nb=B.find(d=>d.star===S.star+1);return `<svg class="burst" viewBox="0 0 40 40">${IC.star}</svg><h2>Niveau ${S.star+1} !</h2><p class="lead">${nb?`Nouveau terrain disponible : <b>${nb.name}</b>.`:'Ta halte devient une légende de la route.'}</p><div class="prize">${svg('cash')}${fmt(lvlReward())}</div><button class="big" data-act="lvlup">Encaisser</button>`}
- if(k==='off')return `<h2>Bon retour !</h2><p class="lead">Pendant ton absence, ton personnel a continué d’encaisser.</p><div class="prize">${svg('cash')}${fmt(cur.v)}</div><button class="big" data-act="offok">Encaisser</button>`}
-function open(k,o={}){cur={k,...o};lastSheet='';$('veil').hidden=false;$('veil').className='veil'+(k==='lvl'||k==='off'?' mid':'');renderSheet()}
+  ${AD.on?'<button class="big alt" data-act="privacy">Confidentialité et publicités</button>':''}<button class="big warn" data-act="${cur.sure?'reset2':'reset'}">${cur.sure?'Sûr ? Tout sera effacé':'Recommencer la partie'}</button>${close}`;
+ if(k==='lvl'){const nb=B.find(d=>d.star===S.star+1);return `<svg class="burst" viewBox="0 0 40 40">${IC.star}</svg><h2>Niveau ${S.star+1} !</h2><p class="lead">${nb?`Nouveau terrain disponible : <b>${nb.name}</b>.`:'Ta halte devient une légende de la route.'}</p><div class="prize">${svg('cash')}${fmt(lvlReward())}</div>${AD.on?`<button class="big vid" data-act="lvlup2">${PLAY()} Encaisser x2</button>`:''}<button class="big ${AD.on?'alt':''}" data-act="lvlup">Encaisser</button>`}
+ if(k==='boost'){return `<h2>Boost x2</h2><p class="lead">Double tous les revenus pendant 5 minutes.</p>${boosted()?`<p class="req">Boost actif : ${mmss((S.boostEnd-Date.now())/1000)}</p>`:`${AD.on?`<button class="big vid" data-act="boostAd">${PLAY()} Regarder une vidéo</button>`:''}<button class="big ${AD.on?'alt':''}" data-act="boostGem" ${S.gems<5?'disabled':''}>Utiliser 5 ${svg('gem')}</button>`}${close}`}
+ if(k==='gems'){const w=Math.max(0,(S.adGemAt||0)+GEM_CD-Date.now());return `<h2>Gemmes</h2><p class="lead">Les gemmes lancent le boost x2. Chaque mission réussie en rapporte 2.</p><div class="prize" style="color:var(--gem)">${svg('gem')}${fmt(S.gems)}</div>${AD.on?`<button class="big vid" data-act="gemAd" ${w>0?'disabled':''}>${w>0?'Nouvelle vidéo dans '+mmss(w/1000):PLAY()+' +3 gemmes avec une vidéo'}</button>`:''}${close}`}
+ if(k==='off')return `<h2>Bon retour !</h2><p class="lead">Pendant ton absence, ton personnel a continué d’encaisser.</p><div class="prize">${svg('cash')}${fmt(cur.v)}</div>${AD.on?`<button class="big vid" data-act="offok2">${PLAY()} Encaisser x2</button>`:''}<button class="big ${AD.on?'alt':''}" data-act="offok">Encaisser</button>`}
+function open(k,o={}){if(!['lvl','off'].includes(k))sfx('tap');cur={k,...o};lastSheet='';$('veil').hidden=false;$('veil').className='veil'+(k==='lvl'||k==='off'?' mid':'');renderSheet()}
 function shut(){cur=null;$('veil').hidden=true}
 function renderSheet(){if(!cur)return;const h=sheetHTML();if(h!==lastSheet){$('sheet').innerHTML=h;lastSheet=h}}
 $('veil').onclick=e=>{if(e.target===$('veil')&&cur&&!['lvl','off'].includes(cur.k))shut()};
 $('sheet').onclick=e=>{const t=e.target.closest('[data-act]');if(!t||t.disabled)return;const a=t.dataset.act;
  if(a==='close')return shut();
- if(a==='upb'){const id=cur.id,c=upCost(id);if(S.cash>=c&&S.b[id].lvl<25){S.cash-=c;S.b[id].lvl++;syncWorld();syncTags();pop(id);floatAt(BD[id],'Niv '+S.b[id].lvl,'up')}}
- if(a==='build'){const d=BD[cur.id];if(S.cash>=d.cost&&S.star>=d.star){S.cash-=d.cost;S.b[d.id]={lvl:1,pile:0};syncWorld();syncTags();custT=spawnInt()}}
- if(a==='buy'){const u=U.find(x=>x.id===t.dataset.id);if(S.cash>=u.c){S.cash-=u.c;S.up[u.id]=1;syncWorld();syncTags()}}
+ if(a==='upb'){const id=cur.id,c=upCost(id);if(S.cash>=c&&S.b[id].lvl<25){S.cash-=c;S.b[id].lvl++;sfx('up');syncWorld();syncTags();pop(id);floatAt(BD[id],'Niv '+S.b[id].lvl,'up')}}
+ if(a==='build'){const d=BD[cur.id];if(S.cash>=d.cost&&S.star>=d.star){S.cash-=d.cost;S.b[d.id]={lvl:1,pile:0};sfx('build');syncWorld();syncTags();custT=spawnInt()}}
+ if(a==='buy'){const u=U.find(x=>x.id===t.dataset.id);if(S.cash>=u.c){S.cash-=u.c;S.up[u.id]=1;sfx('up');syncWorld();syncTags()}}
  if(a==='reset'){cur.sure=1}
  if(a==='reset2'){S=fresh();for(const c of cars){scene.remove(c.obj);c.bar&&c.bar.remove()}cars=[];occ={};syncWorld();syncTags();save();shut();lastMiss='';return}
- if(a==='lvlup'){addCash(lvlReward());S.star++;S.md=[0,0,0];S.st={earned:0,served:0};syncTags();lastMiss='';shut();return}
- if(a==='offok'){addCash(cur.v);shut();return}
+ if(a==='lvlup'){levelUp(1);return}
+ if(a==='offok'){addCash(cur.v);sfx('coin');shut();return}
+ if(a==='boostGem'){if(!boosted()&&S.gems>=5){S.gems-=5;startBoost();shut()}return}
+ if(a==='boostAd')return reward('boost');
+ if(a==='gemAd')return reward('gems');
+ if(a==='lvlup2')return reward('lvl');
+ if(a==='offok2')return reward('off');
+ if(a==='mus')setAudio('m',!AU.on.m);
+ if(a==='sfx')setAudio('s',!AU.on.s);
+ if(a==='privacy')toNative({t:'privacy'});
  renderSheet()};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&cur&&!['lvl','off'].includes(cur.k))shut()});
 $('bUp').onclick=()=>open('up');$('bMenu').onclick=()=>open('menu');$('bCam').onclick=()=>fitCam();
-$('bBoost').onclick=()=>{if(boosted()||S.gems<5)return;S.gems-=5;S.boostEnd=Date.now()+3e5};
+$('bBoost').onclick=()=>{if(!boosted())open('boost')};$('bGem').onclick=()=>open('gems');
 
 /* ---------- boucle ---------- */
 const hudLast={};
@@ -425,8 +522,8 @@ function setT(id,v){if(hudLast[id]!==v){$(id).textContent=v;hudLast[id]=v}}
 function hud(){
  setT('hStar','Niv '+S.star);setT('hM',S.md.filter(Boolean).length+'/3');setT('hCash',fmt(S.cash));setT('hGem',fmt(S.gems));
  const bo=boosted(),r=Math.max(0,S.boostEnd-Date.now())/1000,tm=`${r/60|0}:${String(r%60|0).padStart(2,'0')}`;
- const bh=bo?`x2 · ${tm}`:`Boost x2 <small>${svg('gem')}5</small>`;
- if(hudLast.b!==bh){$('bBoost').innerHTML=bh;hudLast.b=bh;$('bBoost').disabled=bo||S.gems<5}
+ const bh=bo?`x2 · ${tm}`:`Boost x2 <small>${AD.on?PLAY('#2b1d14','#ffc23a'):svg('gem')+'5'}</small>`;
+ if(hudLast.b!==bh){$('bBoost').innerHTML=bh;hudLast.b=bh;$('bBoost').disabled=bo}
  $('boostTag').hidden=!bo;if(bo)setT('boostTag','Revenus x2 · '+tm);
  for(const d of B){const b=S.b[d.id],e=piles[d.id];const v=b?b.pile:0;if(v!==e.v){e.v=v;e.o.el.style.display=v>0?'':'none';e.t.textContent=fmt(v);e.o.w=0}}}
 let last=performance.now(),acc=0;
@@ -445,7 +542,7 @@ const rate=()=>B.reduce((a,d)=>S.b[d.id]&&auto(d.id)?a+income(d.id)*slots(d.id)/
 function offline(sec){sec=Math.min(sec,7200);const v=Math.round(rate()*sec*.5);if(sec>60&&v>0)open('off',{v})}
 function save(){if(!S)return;S.t=Date.now();try{localStorage.setItem(SAVE,JSON.stringify(S))}catch(e){}}
 function load(){try{const j=JSON.parse(localStorage.getItem(SAVE));return j&&j.b?j:null}catch(e){return null}}
-document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();save()}else if(hiddenAt){const s=(Date.now()-hiddenAt)/1000;hiddenAt=0;last=performance.now();if(!cur)offline(s)}});
+document.addEventListener('visibilitychange',()=>{audioVis(document.hidden);if(document.hidden){hiddenAt=Date.now();save()}else if(hiddenAt){const s=(Date.now()-hiddenAt)/1000;hiddenAt=0;last=performance.now();if(!cur)offline(s)}});
 addEventListener('pagehide',save);
 
 function init3D(){
