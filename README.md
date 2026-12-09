@@ -18,7 +18,8 @@ Le jeu tourne dans une WebView, entièrement hors ligne : Three.js et les police
 
 ## Publicités (AdMob)
 - `ads.js` : consentement RGPD (formulaire Google UMP), vidéos récompensées, réglages de confidentialité.
-- `ads-config.js` et `app.json` contiennent pour l'instant les identifiants de TEST de Google. Avant la publication : créer l'application dans AdMob, un bloc d'annonces « Avec récompense », puis remplacer les deux identifiants.
+- `ads-config.js` et `app.json` contiennent les identifiants AdMob du jeu. Les APK de test (profil `preview`) affichent des annonces de test Google, les builds `production` les vraies annonces.
+- `docs/app-ads.txt` : à placer à la racine du site web indiqué dans la fiche Google Play.
 - Le jeu appelle l'application par `window.ReactNativeWebView.postMessage({t:'ad'})` ; l'application répond avec `window.__adDone(id, ok, message)`.
 
 ## Musique

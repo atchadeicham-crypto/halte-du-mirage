@@ -9,7 +9,10 @@ import mobileAds, {
 } from 'react-native-google-mobile-ads';
 import { REWARDED_UNIT_ANDROID, REWARDED_UNIT_IOS } from './ads-config';
 
-const UNIT = __DEV__ ? TestIds.REWARDED : Platform.select({ android: REWARDED_UNIT_ANDROID, ios: REWARDED_UNIT_IOS });
+// Annonces de test en développement et dans les APK de test (profil "preview"), pour ne jamais
+// afficher ni cliquer de vraies annonces sur ton propre téléphone (AdMob l'interdit).
+const TEST = __DEV__ || process.env.EXPO_PUBLIC_TEST_ADS === '1';
+const UNIT = TEST ? TestIds.REWARDED : Platform.select({ android: REWARDED_UNIT_ANDROID, ios: REWARDED_UNIT_IOS });
 
 let ready = false;      // le SDK est initialisé et le consentement permet les annonces
 let ad = null;          // vidéo en cours de préchargement
