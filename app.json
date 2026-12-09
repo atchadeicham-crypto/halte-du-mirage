@@ -2,6 +2,7 @@
   "expo": {
     "name": "Halte du Mirage",
     "slug": "halte-du-mirage",
+    "owner": "icham03s-team",
     "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
