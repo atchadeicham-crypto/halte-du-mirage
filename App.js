@@ -13,7 +13,11 @@ function Game() {
   const insets = useSafeAreaInsets();
   const web = useRef(null);
 
-  useEffect(() => { initAds(); }, []);
+  // Les pubs démarrent un peu après le jeu, pour qu'un souci publicitaire ne bloque jamais l'écran.
+  useEffect(() => {
+    const t = setTimeout(() => { initAds().catch(() => {}); }, 2500);
+    return () => clearTimeout(t);
+  }, []);
 
   const run = (js) => web.current?.injectJavaScript(js + ';true;');
 
